@@ -1,5 +1,6 @@
 using GLMS.Web.Data;
 using Microsoft.EntityFrameworkCore;
+using GLMS.Web.Patterns.Factory;
 
 namespace GLMS.Web
 {
@@ -13,6 +14,9 @@ namespace GLMS.Web
             builder.Services.AddControllersWithViews();
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+            builder.Services.AddScoped<StandardContractFactory>();
+            builder.Services.AddScoped<PremiumContractFactory>();
+            builder.Services.AddScoped<ExpressContractFactory>();
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.

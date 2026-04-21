@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using GLMS.Web.Patterns.Factory;
 using GLMS.Web.Patterns.Observer;
 using GLMS.Web.Patterns.Strategy;
+using GLMS.Web.Services;
+
 
 
 namespace GLMS.Web
@@ -26,6 +28,8 @@ namespace GLMS.Web
             builder.Services.AddScoped<ActiveContractValidationStrategy>();
             builder.Services.AddScoped<DateRangeValidationStrategy>();
             builder.Services.AddScoped<ContractValidationContext>();
+            builder.Services.AddScoped<ContractValidationService>();
+            builder.Services.AddScoped<FileService>();
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.

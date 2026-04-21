@@ -6,6 +6,15 @@
 
 <h2>Contract Details</h2>
 
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
 <dl class="row">
     <dt class="col-sm-3">Client</dt>
     <dd class="col-sm-9">@Model.Client?.Name</dd>
@@ -35,12 +44,28 @@
     </dd>
 </dl>
 
+<h5 class="mt-4">Upload Signed Agreement</h5>
+<form asp-action="UploadAgreement" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+    <div class="mb-3">
+        <input type="file" name="agreementFile" class="form-control" accept=".pdf" />
+        <small class="text-muted">PDF files only, max 10MB</small>
+    </div>
+    <button type="submit" class="btn btn-primary">Upload</button>
+</form>
+
+<hr />
+
 <h4>Service Requests</h4>
 @if (Model.ServiceRequests.Any())
 {
     <table class="table table-sm">
         <thead>
-            <tr><th>Description</th><th>Cost (USD)</th><th>Cost (ZAR)</th><th>Status</th></tr>
+            <tr>
+                <th>Description</th>
+                <th>Cost (USD)</th>
+                <th>Cost (ZAR)</th>
+                <th>Status</th>
+            </tr>
         </thead>
         <tbody>
             @foreach (var sr in Model.ServiceRequests)
@@ -60,5 +85,7 @@ else
     <p class="text-muted">No service requests yet.</p>
 }
 
-<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
-<a asp-action="Index" class="btn btn-secondary">Back</a>
+<div class="mt-3">
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</div>

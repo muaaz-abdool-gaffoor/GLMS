@@ -2,6 +2,7 @@
 using GLMS.Web.Models;
 using GLMS.Web.Patterns.Factory;
 using GLMS.Web.Patterns.Observer;
+using GLMS.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -14,19 +15,21 @@ namespace GLMS.Web.Controllers
         private readonly ContractStatusNotifier _notifier;
         private readonly LoggingObserver _loggingObserver;
         private readonly ExpiryAlertObserver _expiryAlertObserver;
+        private readonly FileService _fileService;
 
         public ContractsController(
             ApplicationDbContext context,
             ContractStatusNotifier notifier,
             LoggingObserver loggingObserver,
-            ExpiryAlertObserver expiryAlertObserver)
+            ExpiryAlertObserver expiryAlertObserver,
+            FileService fileService)
         {
             _context = context;
             _notifier = notifier;
             _loggingObserver = loggingObserver;
             _expiryAlertObserver = expiryAlertObserver;
+            _fileService = fileService;
 
-            // Register observers
             _notifier.Subscribe(_loggingObserver);
             _notifier.Subscribe(_expiryAlertObserver);
         }
@@ -38,7 +41,6 @@ namespace GLMS.Web.Controllers
                 .Include(c => c.Client)
                 .AsQueryable();
 
-            // LINQ Filtering
             if (startDate.HasValue)
                 query = query.Where(c => c.StartDate >= startDate.Value);
 
@@ -84,7 +86,6 @@ namespace GLMS.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(int clientId, DateTime startDate, DateTime endDate, ServiceLevel serviceLevel)
         {
-            // Use Factory Method pattern
             IContractFactory factory = serviceLevel switch
             {
                 ServiceLevel.Premium => new PremiumContractFactory(),
@@ -144,7 +145,6 @@ namespace GLMS.Web.Controllers
 
                     await _context.SaveChangesAsync();
 
-                    // Notify observers if status changed
                     if (oldStatus != contract.Status)
                         _notifier.Notify(existing, oldStatus, contract.Status);
                 }
@@ -189,6 +189,45 @@ namespace GLMS.Web.Controllers
                 await _context.SaveChangesAsync();
             }
             return RedirectToAction(nameof(Index));
+        }
+
+        // POST: Contracts/UploadAgreement/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UploadAgreement(int id, IFormFile agreementFile)
+        {
+            var contract = await _context.Contracts.FindAsync(id);
+            if (contract == null) return NotFound();
+
+            var (isValid, errorMessage) = _fileService.ValidateFile(agreementFile);
+            if (!isValid)
+            {
+                TempData["Error"] = errorMessage;
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            if (!string.IsNullOrEmpty(contract.SignedAgreementPath))
+                _fileService.DeleteFile(contract.SignedAgreementPath);
+
+            contract.SignedAgreementPath = await _fileService.SaveFileAsync(agreementFile);
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Agreement uploaded successfully.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        // GET: Contracts/DownloadAgreement/5
+        public async Task<IActionResult> DownloadAgreement(int id)
+        {
+            var contract = await _context.Contracts.FindAsync(id);
+            if (contract == null || string.IsNullOrEmpty(contract.SignedAgreementPath))
+                return NotFound();
+
+            var fullPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", contract.SignedAgreementPath);
+            if (!System.IO.File.Exists(fullPath)) return NotFound();
+
+            var fileBytes = await System.IO.File.ReadAllBytesAsync(fullPath);
+            return File(fileBytes, "application/pdf", Path.GetFileName(fullPath));
         }
     }
 }

@@ -1,0 +1,43 @@
+﻿@{
+    ViewData["Title"] = "New Contract";
+}
+
+<h2>New Contract</h2>
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label class="form-label">Client</label>
+        <select name="clientId" class="form-select" required>
+            <option value="">-- Select Client --</option>
+            @foreach (SelectListItem item in ViewBag.Clients)
+            {
+                <option value="@item.Value">@item.Text</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Start Date</label>
+        <input type="date" name="startDate" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">End Date</label>
+        <input type="date" name="endDate" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Service Level</label>
+        <select name="serviceLevel" class="form-select">
+            @foreach (SelectListItem item in ViewBag.ServiceLevels)
+            {
+                <option value="@item.Value">@item.Text</option>
+            }
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Create Contract</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

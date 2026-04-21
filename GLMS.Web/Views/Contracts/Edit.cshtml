@@ -1,0 +1,61 @@
+﻿@model GLMS.Web.Models.Contract
+
+@{
+    ViewData["Title"] = "Edit Contract";
+}
+
+<h2>Edit Contract</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label class="form-label">Client</label>
+        <select name="ClientId" class="form-select">
+            @foreach (SelectListItem item in ViewBag.Clients)
+            {
+                if (item.Value == Model.ClientId.ToString())
+                {
+                    <option value="@item.Value" selected>@item.Text</option>
+                }
+                else
+                {
+                    <option value="@item.Value">@item.Text</option>
+                }
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="StartDate" class="form-label"></label>
+        <input asp-for="StartDate" type="date" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="EndDate" class="form-label"></label>
+        <input asp-for="EndDate" type="date" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Status" class="form-label"></label>
+        <select asp-for="Status" class="form-select">
+            @foreach (var s in Enum.GetValues(typeof(GLMS.Web.Models.ContractStatus)))
+            {
+                <option value="@s">@s</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ServiceLevel" class="form-label"></label>
+        <select asp-for="ServiceLevel" class="form-select">
+            @foreach (var s in Enum.GetValues(typeof(GLMS.Web.Models.ServiceLevel)))
+            {
+                <option value="@s">@s</option>
+            }
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

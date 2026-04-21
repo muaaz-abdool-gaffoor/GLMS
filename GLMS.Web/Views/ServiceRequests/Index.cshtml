@@ -1,0 +1,50 @@
+﻿@model IEnumerable<GLMS.Web.Models.ServiceRequest>
+
+@{
+    ViewData["Title"] = "Service Requests";
+}
+
+<h2>Service Requests</h2>
+<p>
+    <a asp-action="Create" class="btn btn-success">+ New Service Request</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Contract ID</th>
+            <th>Client</th>
+            <th>Description</th>
+            <th>Cost (USD)</th>
+            <th>Cost (ZAR)</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.ContractId</td>
+                <td>@item.Contract?.Client?.Name</td>
+                <td>@item.Description</td>
+                <td>$@item.CostUSD</td>
+                <td>R@item.CostZAR</td>
+                <td>
+                    <span class="badge @(item.Status == GLMS.Web.Models.RequestStatus.Completed ? "bg-success" :
+                                         item.Status == GLMS.Web.Models.RequestStatus.Cancelled ? "bg-danger" :
+                                         item.Status == GLMS.Web.Models.RequestStatus.InProgress ? "bg-warning" : "bg-secondary")">
+                        @item.Status
+                    </span>
+                </td>
+                <td>@item.CreatedAt.ToString("yyyy-MM-dd")</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Details</a>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

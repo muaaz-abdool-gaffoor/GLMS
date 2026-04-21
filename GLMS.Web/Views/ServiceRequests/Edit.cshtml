@@ -1,0 +1,47 @@
+﻿@model GLMS.Web.Models.ServiceRequest
+
+@{
+    ViewData["Title"] = "Edit Service Request";
+}
+
+<h2>Edit Service Request</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="CreatedAt" />
+    <input type="hidden" asp-for="ExchangeRateUsed" />
+    <input type="hidden" asp-for="CostZAR" />
+
+    <div class="mb-3">
+        <label asp-for="ContractId" class="form-label"></label>
+        <select asp-for="ContractId" class="form-select">
+            @foreach (SelectListItem item in ViewBag.Contracts)
+            {
+                <option value="@item.Value">Contract #@item.Value</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="CostUSD" class="form-label">Cost (USD)</label>
+        <input asp-for="CostUSD" class="form-control" type="number" step="0.01" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Status" class="form-label"></label>
+        <select asp-for="Status" class="form-select">
+            @foreach (var s in Enum.GetValues(typeof(GLMS.Web.Models.RequestStatus)))
+            {
+                <option value="@s">@s</option>
+            }
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

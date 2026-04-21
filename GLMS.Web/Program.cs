@@ -30,6 +30,7 @@ namespace GLMS.Web
             builder.Services.AddScoped<ContractValidationContext>();
             builder.Services.AddScoped<ContractValidationService>();
             builder.Services.AddScoped<FileService>();
+            builder.Services.AddHttpClient<CurrencyService>();
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.

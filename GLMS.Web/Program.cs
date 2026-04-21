@@ -2,6 +2,8 @@ using GLMS.Web.Data;
 using Microsoft.EntityFrameworkCore;
 using GLMS.Web.Patterns.Factory;
 using GLMS.Web.Patterns.Observer;
+using GLMS.Web.Patterns.Strategy;
+
 
 namespace GLMS.Web
 {
@@ -21,6 +23,9 @@ namespace GLMS.Web
             builder.Services.AddScoped<ContractStatusNotifier>();
             builder.Services.AddScoped<LoggingObserver>();
             builder.Services.AddScoped<ExpiryAlertObserver>();
+            builder.Services.AddScoped<ActiveContractValidationStrategy>();
+            builder.Services.AddScoped<DateRangeValidationStrategy>();
+            builder.Services.AddScoped<ContractValidationContext>();
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.

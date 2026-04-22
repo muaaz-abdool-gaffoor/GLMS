@@ -41,9 +41,9 @@
     <div class="mb-3">
         <label class="form-label">Service Level</label>
         <select name="serviceLevel" class="form-select">
-            @foreach (SelectListItem item in ViewBag.ServiceLevels)
+            @foreach (var s in Enum.GetValues(typeof(GLMS.Web.Models.ServiceLevel)))
             {
-                <option value="@item.Value">@item.Text</option>
+                <option value="@s">@s</option>
             }
         </select>
     </div>

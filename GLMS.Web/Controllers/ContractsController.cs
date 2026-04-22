@@ -108,6 +108,7 @@ namespace GLMS.Web.Controllers
             };
 
             var contract = factory.CreateContract(clientId, startDate, endDate);
+            contract.ServiceLevel = serviceLevel; // explicitly set it
 
             _context.Add(contract);
             await _context.SaveChangesAsync();

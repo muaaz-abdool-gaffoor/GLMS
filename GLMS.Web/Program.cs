@@ -33,6 +33,13 @@ namespace GLMS.Web
             builder.Services.AddHttpClient<CurrencyService>();
             var app = builder.Build();
 
+            // Seed the database
+            using (var scope = app.Services.CreateScope())
+            {
+                var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                SeedData.InitializeAsync(context).GetAwaiter().GetResult();
+            }
+
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {

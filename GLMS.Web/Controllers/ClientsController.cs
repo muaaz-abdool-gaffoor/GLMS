@@ -110,9 +110,18 @@ namespace GLMS.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var client = await _context.Clients.FindAsync(id);
+            var client = await _context.Clients
+                .Include(c => c.Contracts)
+                .FirstOrDefaultAsync(c => c.Id == id);
+
             if (client != null)
             {
+                if (client.Contracts.Any())
+                {
+                    TempData["Error"] = "Cannot delete this client because they have contracts linked to them. Please delete the contracts first.";
+                    return RedirectToAction(nameof(Index));
+                }
+
                 _context.Clients.Remove(client);
                 await _context.SaveChangesAsync();
             }

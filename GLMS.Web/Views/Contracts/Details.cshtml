@@ -45,7 +45,8 @@
 </dl>
 
 <h5 class="mt-4">Upload Signed Agreement</h5>
-<form asp-action="UploadAgreement" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+<form method="post" action="/Contracts/UploadAgreement/@Model.Id" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
     <div class="mb-3">
         <input type="file" name="agreementFile" class="form-control" accept=".pdf" />
         <small class="text-muted">PDF files only, max 10MB</small>
@@ -73,7 +74,7 @@
                 <tr>
                     <td>@sr.Description</td>
                     <td>$@sr.CostUSD</td>
-                    <td>R@sr.CostZAR</td>
+                    <td>R @sr.CostZAR.ToString("F2")</td>
                     <td>@sr.Status</td>
                 </tr>
             }

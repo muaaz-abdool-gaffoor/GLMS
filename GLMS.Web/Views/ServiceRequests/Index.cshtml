@@ -30,7 +30,7 @@
                 <td>@item.Contract?.Client?.Name</td>
                 <td>@item.Description</td>
                 <td>$@item.CostUSD</td>
-                <td>R@item.CostZAR</td>
+                <td>R @item.CostZAR.ToString("F2")</td>
                 <td>
                     <span class="badge @(item.Status == GLMS.Web.Models.RequestStatus.Completed ? "bg-success" :
                                          item.Status == GLMS.Web.Models.RequestStatus.Cancelled ? "bg-danger" :

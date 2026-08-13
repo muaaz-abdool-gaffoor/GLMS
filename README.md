@@ -1,48 +1,50 @@
-# GLMS — Global Logistics Management System
-### PROG7311 — Part 2 | ST10443760
+# GLMS — Grant Lifecycle Management System
+
+GLMS is a full-stack web application built to manage the lifecycle of research grants, 
+covering applications, claims, approvals, and administrative workflows for TechMove Logistics.
 
 ## Overview
-The Global Logistics Management System (GLMS) is an enterprise-grade ASP.NET Core MVC application built for TechMove Logistics. It manages clients, freight contracts, and service requests while integrating live currency conversion and PDF document handling.
 
----
+The system consists of an ASP.NET Core MVC front-end and a JWT-authenticated REST API 
+running alongside it. Having both an MVC interface and a REST API in the same solution 
+means the application can serve traditional browser-based users while also exposing data 
+programmatically for potential integrations. The application is containerised using Docker 
+Compose, removing environment-specific setup issues and making the project straightforward 
+to run consistently across machines.
 
-## Tech Stack
-- **Framework:** ASP.NET Core MVC (.NET 9)
-- **Database:** SQL Server via Entity Framework Core 9
-- **Testing:** xUnit with Moq
-- **External API:** ExchangeRate-API (USD → ZAR)
+## My Role
 
----
-
-## Design Patterns Implemented
-| Pattern | Purpose |
-|---|---|
-| Factory Method | Creates contracts based on service level (Standard, Express, Premium) |
-| Observer | Notifies system of contract status changes (logging + expiry alerts) |
-| Strategy | Pluggable validation rules for service request creation |
-
----
+Full-stack developer — contributed to MVC functionality, REST API development, design 
+pattern implementation, Docker containerisation, and integration testing.
 
 ## Features
-- ✅ Client management (CRUD)
-- ✅ Contract management with status workflow (Draft → Active → Expired → On Hold)
-- ✅ LINQ filtering by date range and status
-- ✅ Service request creation with contract validation
-- ✅ Live USD → ZAR currency conversion via external API
-- ✅ PDF signed agreement upload and download
-- ✅ 20 unit tests covering currency math, file validation, and edge cases
 
----
+- Grant application submission and management
+- Claims and approval workflow
+- JWT-authenticated REST API
+- Live USD → ZAR currency conversion via ExchangeRate-API
+- PDF signed agreement upload and download
+- LINQ-based filtering by date range and status
+- Docker Compose containerisation
+- Role-based access to grant data
 
-## Getting Started
+## Design Patterns
 
-### Prerequisites
-- Visual Studio 2022
-- .NET 9 SDK
-- SQL Server (LocalDB is fine)
+| Pattern | Purpose |
+|---|---|
+| Factory Method | Controlled object creation across grant and contract types |
+| Observer | Event-driven notifications for contract status changes and expiry alerts |
+| Strategy | Pluggable, interchangeable validation logic for service request processing |
 
-### Setup
-1. Clone the repository
-2. Open `GLMS.sln` in Visual Studio
-3. Update the connection string in `appsettings.json` if needed
-4. In Package Manager Console (Default Project: GLMS.Web):
+These patterns were applied deliberately to keep the codebase maintainable and extensible 
+rather than relying on conditional logic scattered across the application.
+
+## Testing
+
+28 integration tests covering API endpoints and end-to-end application behaviour, including 
+currency conversion logic, file validation, and edge cases across the grant workflow.
+
+## Tech Stack
+
+C# · ASP.NET Core MVC · Entity Framework Core · SQL Server · JWT · Docker · 
+Docker Compose · REST API · xUnit · ExchangeRate-API

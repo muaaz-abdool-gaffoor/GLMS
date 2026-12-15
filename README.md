@@ -1,50 +1,48 @@
-# GLMS — Grant Lifecycle Management System
+# GLMS: Global Logistics Management System
 
-GLMS is a full-stack web application built to manage the lifecycle of research grants, 
-covering applications, claims, approvals, and administrative workflows for TechMove Logistics.
+> **Case study:** [portfolio](https://muaaz-abdool-gaffoor.github.io/projects/glms.html) · **Demo:** [video](https://youtu.be/-l9TQYxfTjQ)
 
-## Overview
+<img src="docs/screenshots/glms-1.webp" width="49%"> <img src="docs/screenshots/glms-2.webp" width="49%">
 
-The system consists of an ASP.NET Core MVC front-end and a JWT-authenticated REST API 
-running alongside it. Having both an MVC interface and a REST API in the same solution 
-means the application can serve traditional browser-based users while also exposing data 
-programmatically for potential integrations. The application is containerised using Docker 
-Compose, removing environment-specific setup issues and making the project straightforward 
-to run consistently across machines.
-
-## My Role
-
-Full-stack developer — contributed to MVC functionality, REST API development, design 
-pattern implementation, Docker containerisation, and integration testing.
+GLMS manages clients, freight contracts and the service requests raised against them for TechMove, a logistics company. An ASP.NET Core MVC front end talks to a separate JWT-secured REST API, and the whole system (web app, API and SQL Server) runs with one Docker Compose command.
 
 ## Features
 
-- Grant application submission and management
-- Claims and approval workflow
-- JWT-authenticated REST API
-- Live USD → ZAR currency conversion via ExchangeRate-API
-- PDF signed agreement upload and download
-- LINQ-based filtering by date range and status
-- Docker Compose containerisation
-- Role-based access to grant data
+- Client, contract and service request management
+- Contract lifecycle from Draft to Active to Expired, with service requests blocked on expired or on-hold contracts
+- JWT-authenticated REST API with Swagger documentation
+- Live USD to ZAR conversion through ExchangeRate-API
+- Signed agreement upload and download (PDF)
+- Filtering contracts by date range and status with LINQ
 
-## Design Patterns
+## Design patterns
 
-| Pattern | Purpose |
+| Pattern | Used for |
 |---|---|
-| Factory Method | Controlled object creation across grant and contract types |
-| Observer | Event-driven notifications for contract status changes and expiry alerts |
-| Strategy | Pluggable, interchangeable validation logic for service request processing |
+| Factory Method | Creating Standard, Express and Premium contracts by service level |
+| Observer | Contract status change notifications and expiry alerts |
+| Strategy | Pluggable contract validation rules |
 
-These patterns were applied deliberately to keep the codebase maintainable and extensible 
-rather than relying on conditional logic scattered across the application.
+## Tech stack
 
-## Testing
+ASP.NET Core MVC and Web API · Entity Framework Core · SQL Server · JWT · Docker Compose · xUnit and Moq
 
-28 integration tests covering API endpoints and end-to-end application behaviour, including 
-currency conversion logic, file validation, and edge cases across the grant workflow.
+## Tests
 
-## Tech Stack
+28 automated tests in `GLMS.Tests`: unit tests for currency conversion and file validation, validation tests for the contract workflow rules, and integration tests against the live API endpoints.
 
-C# · ASP.NET Core MVC · Entity Framework Core · SQL Server · JWT · Docker · 
-Docker Compose · REST API · xUnit · ExchangeRate-API
+```bash
+dotnet test
+```
+
+## Running it
+
+With Docker:
+
+```bash
+docker compose up --build
+```
+
+The web app is on http://localhost:5001, the API on http://localhost:5000 (Swagger at `/swagger`) and SQL Server on port 1434. The credentials in `docker-compose.yml` and `appsettings.json` are local development values only.
+
+Without Docker, open `GLMS.Web.sln` in Visual Studio, set `GLMS.API` and `GLMS.Web` as startup projects and run.

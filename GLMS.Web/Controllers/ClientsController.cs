@@ -1,130 +1,82 @@
-﻿using GLMS.Web.Data;
+﻿using GLMS.Web.ApiServices;
 using GLMS.Web.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace GLMS.Web.Controllers
 {
     public class ClientsController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly ApiClient _apiClient;
 
-        public ClientsController(ApplicationDbContext context)
+        public ClientsController(ApiClient apiClient)
         {
-            _context = context;
+            _apiClient = apiClient;
         }
 
-        // GET: Clients
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Clients
-                .Include(c => c.Contracts)
-                .ToListAsync());
+            var clients = await _apiClient.GetClientsAsync();
+            return View(clients);
         }
 
-        // GET: Clients/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null) return NotFound();
-
-            var client = await _context.Clients
-                .Include(c => c.Contracts)
-                .FirstOrDefaultAsync(m => m.Id == id);
-
+            var client = await _apiClient.GetClientAsync(id.Value);
             if (client == null) return NotFound();
-
             return View(client);
         }
 
-        // GET: Clients/Create
-        public IActionResult Create()
-        {
-            return View();
-        }
+        public IActionResult Create() => View();
 
-        // POST: Clients/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Name,ContactDetails,Region")] Client client)
         {
             if (ModelState.IsValid)
             {
-                _context.Add(client);
-                await _context.SaveChangesAsync();
+                await _apiClient.CreateClientAsync(client);
                 return RedirectToAction(nameof(Index));
             }
             return View(client);
         }
 
-        // GET: Clients/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null) return NotFound();
-
-            var client = await _context.Clients.FindAsync(id);
+            var client = await _apiClient.GetClientAsync(id.Value);
             if (client == null) return NotFound();
-
             return View(client);
         }
 
-        // POST: Clients/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,Name,ContactDetails,Region")] Client client)
         {
             if (id != client.Id) return NotFound();
-
             if (ModelState.IsValid)
             {
-                try
-                {
-                    _context.Update(client);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!_context.Clients.Any(e => e.Id == id))
-                        return NotFound();
-                    throw;
-                }
+                await _apiClient.UpdateClientAsync(client);
                 return RedirectToAction(nameof(Index));
             }
             return View(client);
         }
 
-        // GET: Clients/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null) return NotFound();
-
-            var client = await _context.Clients
-                .FirstOrDefaultAsync(m => m.Id == id);
-
+            var client = await _apiClient.GetClientAsync(id.Value);
             if (client == null) return NotFound();
-
             return View(client);
         }
 
-        // POST: Clients/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var client = await _context.Clients
-                .Include(c => c.Contracts)
-                .FirstOrDefaultAsync(c => c.Id == id);
-
-            if (client != null)
-            {
-                if (client.Contracts.Any())
-                {
-                    TempData["Error"] = "Cannot delete this client because they have contracts linked to them. Please delete the contracts first.";
-                    return RedirectToAction(nameof(Index));
-                }
-
-                _context.Clients.Remove(client);
-                await _context.SaveChangesAsync();
-            }
+            var (success, error) = await _apiClient.DeleteClientAsync(id);
+            if (!success)
+                TempData["Error"] = error;
             return RedirectToAction(nameof(Index));
         }
     }

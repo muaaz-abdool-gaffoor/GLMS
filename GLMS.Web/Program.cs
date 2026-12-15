@@ -4,8 +4,7 @@ using GLMS.Web.Patterns.Factory;
 using GLMS.Web.Patterns.Observer;
 using GLMS.Web.Patterns.Strategy;
 using GLMS.Web.Services;
-
-
+using GLMS.Web.ApiServices;
 
 namespace GLMS.Web
 {
@@ -15,10 +14,28 @@ namespace GLMS.Web
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
             builder.Services.AddControllersWithViews();
+
+            // Keep DbContext for FileService and direct DB needs
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+            // Session for storing JWT token
+            builder.Services.AddSession(options =>
+            {
+                options.IdleTimeout = TimeSpan.FromHours(8);
+                options.Cookie.HttpOnly = true;
+                options.Cookie.IsEssential = true;
+            });
+            builder.Services.AddHttpContextAccessor();
+
+            // ApiClient - points to GLMS.API
+            builder.Services.AddHttpClient<ApiClient>(client =>
+            {
+                client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"]!);
+            });
+
+            // Keep existing services
             builder.Services.AddScoped<StandardContractFactory>();
             builder.Services.AddScoped<PremiumContractFactory>();
             builder.Services.AddScoped<ExpressContractFactory>();
@@ -31,28 +48,47 @@ namespace GLMS.Web
             builder.Services.AddScoped<ContractValidationService>();
             builder.Services.AddScoped<FileService>();
             builder.Services.AddHttpClient<CurrencyService>();
+
             var app = builder.Build();
 
-            // Seed the database
-            using (var scope = app.Services.CreateScope())
+           
+            // Seed the database (skip if DB unavailable e.g. in Docker without direct DB access)
+            try
             {
-                var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-                SeedData.InitializeAsync(context).GetAwaiter().GetResult();
+                using (var scope = app.Services.CreateScope())
+                {
+                    var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                    SeedData.InitializeAsync(context).GetAwaiter().GetResult();
+                }
+            }
+            catch (Exception ex)
+            {
+                var logger = app.Services.GetRequiredService<ILogger<Program>>();
+                logger.LogWarning("Seeding skipped: {Message}", ex.Message);
             }
 
-            // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
 
             app.UseHttpsRedirection();
+
+            app.Use(async (context, next) =>
+            {
+                try
+                {
+                    await next();
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    context.Response.Redirect("/Account/Login");
+                }
+            });
             app.UseRouting();
-
+            app.UseSession();
             app.UseAuthorization();
-
             app.MapStaticAssets();
             app.MapControllerRoute(
                 name: "default",
